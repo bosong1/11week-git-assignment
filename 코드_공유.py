@@ -64,4 +64,30 @@ plt.show()
 ####### B 작업자 작업 수행 #######
 
 ''' 코드 작성 바랍니다 '''
+from xgboost import XGBClassifier
 
+xgb_params = {
+    'max_depth': [3, 5, 7, 9, 15],
+    'learning_rate': [0.1, 0.01, 0.001],
+    'n_estimators': [50, 100, 200, 300]
+}
+
+xgb_model = XGBClassifier(random_state=42, eval_metric='mlogloss')
+xgb_grid = GridSearchCV(xgb_model, xgb_params, cv=5, scoring='accuracy')
+xgb_grid.fit(X_train, y_train)
+
+best_xgb = xgb_grid.best_estimator_
+xgb_pred = best_xgb.predict(X_test)
+xgb_acc = accuracy_score(y_test, xgb_pred)
+
+print("Best parameters:", xgb_grid.best_params_)
+print("Best accuracy:", xgb_grid.best_score_)
+
+plt.figure(figsize=(15, 6))
+plt.bar(X.columns, best_xgb.feature_importances_)
+plt.title('Feature Importance')
+plt.xlabel('Feature')
+plt.ylabel('importances')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
